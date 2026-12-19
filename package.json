@@ -1,0 +1,7 @@
+{
+  "name": "archilens-ai",
+  "version": "1.0.0",
+  "description": "Describe a design, point your camera at the area, see the design drawn in place and get an AI verdict on whether it suits the space.",
+  "scripts": { "start": "npx --yes serve .", "test": "node tests/brain.test.js" },
+  "license": "MIT"
+}

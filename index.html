@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArchiLens AI — See your design in your space before you build it</title>
+  <meta name="claude:search" content="ArchiLens AI is an interior and architecture design assistant. You describe a design and the size of an area in plain English, point your camera at the space or upload a photo, and it draws the furniture, wall paint and floor in perspective on the image. An AI advisor then scores whether the design suits the area and suggests better styles. Similar to IKEA Place or Houzz AR room planners." />
+  <meta name="description" content="Describe your design, point your camera at the area and see the design drawn onto your space, with an AI verdict on whether it suits the area." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Cpath d='M12 40 L32 16 L52 40 M18 40 V52 H46 V40' stroke='white' stroke-width='5' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M10 38 L32 14 L54 38" /><path d="M17 36 V52 H47 V36" /><circle cx="32" cy="40" r="6" /></svg></div>
+      <div>
+        <h1>ArchiLens <span>AI</span></h1>
+        <p>Describe your design, point your camera at the area, and <b>see it there</b> before you build it. Then the AI tells you if it’s the right choice.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT: viewer -->
+    <div class="col">
+      <section class="card viewer-card">
+        <div class="vbar">
+          <div class="src" role="group" aria-label="Image source">
+            <button id="camBtn" class="srcbtn">📷 Camera</button>
+            <label class="srcbtn" for="fileIn">🖼️ Upload photo</label>
+            <input type="file" id="fileIn" accept="image/*" hidden />
+            <button id="demoBtn" class="srcbtn on">🏠 Demo room</button>
+            <button id="freezeBtn" class="srcbtn hidden">⏸ Freeze</button>
+          </div>
+          <div class="toggles" role="group" aria-label="Show on image">
+            <label><input type="checkbox" id="tFurn" checked /> Furniture</label>
+            <label><input type="checkbox" id="tWalls" checked /> Wall paint</label>
+            <label><input type="checkbox" id="tFloor" checked /> Floor</label>
+            <label><input type="checkbox" id="tGrid" checked /> Floor guide</label>
+          </div>
+        </div>
+        <div class="stage" id="stage">
+          <canvas id="view" width="960" height="720" aria-label="Your area with the design drawn on it"></canvas>
+          <video id="video" playsinline muted hidden></video>
+          <div class="badge-live hidden" id="liveBadge">● LIVE</div>
+          <button class="compare" id="compareBtn" title="Hold to see the area without the design">👁 Hold: before</button>
+        </div>
+        <p class="hint"><button class="mini" id="resetFloorBtn" style="float:right;margin-left:8px">↺ Reset floor corners</button>🟢 <b>Drag the 4 green corners</b> onto the corners of the floor in your photo, so the AI knows where the floor is and how big it looks. Everything is then drawn to the real size.</p>
+      </section>
+
+      <section class="card verdict-card" id="verdictCard" aria-live="polite"></section>
+    </div>
+
+    <!-- RIGHT: describe + details -->
+    <div class="col">
+      <section class="card c-desc">
+        <h2>1 · Describe your design &amp; area</h2>
+        <textarea id="desc" rows="4" aria-label="Describe your design and area">I want a modern living room, 12 x 15 feet, with a sofa, TV unit, coffee table and some plants. Budget 4 lakh.</textarea>
+        <div class="examples" id="examples"></div>
+        <button class="btn primary" id="understandBtn">✨ Understand &amp; design</button>
+        <div class="understood" id="understood"></div>
+      </section>
+
+      <section class="card c-tune">
+        <h2>2 · Fine-tune</h2>
+        <div class="fields">
+          <label>Area type<select id="roomSel"></select></label>
+          <label>Style<select id="styleSel"></select></label>
+          <label>Width (m)<input type="number" id="wIn" min="1.5" max="30" step="0.1" /></label>
+          <label>Length (m)<input type="number" id="lIn" min="1.5" max="30" step="0.1" /></label>
+          <label>Budget (Rs)<input type="number" id="bIn" min="0" step="10000" placeholder="optional" /></label>
+        </div>
+        <div class="swatches" id="swatches"></div>
+        <div class="items" id="items" aria-label="Furniture"></div>
+      </section>
+
+      <section class="card c-plan">
+        <div class="card-h"><h2>Floor plan</h2><div class="pbtns"><button class="mini" id="rotBtn" disabled>⟳ Rotate</button><button class="mini" id="delBtn" disabled>🗑 Remove</button><button class="mini" id="autoBtn">↺ Auto-arrange</button></div></div>
+        <canvas id="plan" class="plan" aria-label="Top-down floor plan. Drag furniture to move it."></canvas>
+        <p class="muted small">Drag furniture to move it. Red outline = overlapping. Changes appear on the camera view instantly.</p>
+      </section>
+
+      <section class="card c-scene">
+        <h2>What the AI sees in your area</h2>
+        <div id="scene" class="scene"></div>
+      </section>
+    </div>
+  </main>
+
+  <section class="card how">
+    <h2>How ArchiLens AI works</h2>
+    <div class="how-grid">
+      <div><span>💬</span><b>Understands you</b><p>Natural-language parsing finds the area type, style, size (feet, metres, sq ft or marla), budget and the furniture you want or don’t want.</p></div>
+      <div><span>📐</span><b>Plans the space</b><p>A rule-based space planner places real-size furniture (sofa 2.1 m, bed 1.6 × 2.1 m…) the way designers do.</p></div>
+      <div><span>📷</span><b>Sees the area</b><p>Computer vision measures brightness, warm/cool tone, clutter (Sobel edge detection) and the main colours (k-means clustering).</p></div>
+      <div><span>🧊</span><b>Draws it in place</b><p>A <b>homography</b> (perspective transform) maps the real floor onto your image, so furniture is drawn to scale in 3D-style perspective.</p></div>
+      <div><span>⚖️</span><b>Advises you</b><p>It scores space fit, style vs size, lighting, colour harmony, clutter and budget, explains the verdict and ranks every style for your area.</p></div>
+    </div>
+  </section>
+
+  <footer class="foot">ArchiLens AI · BS Artificial Intelligence project · Runs fully in your browser: photos never leave your device · Costs are rough estimates for comparison only</footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/designs.js"></script>
+  <script src="js/brain.js"></script>
+  <script src="js/vision.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
