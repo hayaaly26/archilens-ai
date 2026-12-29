@@ -72,4 +72,4 @@ archilens-ai/
 
 ## 👩‍💻 Author
 
-**Iqra Khuda Baksh** — BS Artificial Intelligence, Minhaj University Lahore
+**Haya M.Ali** — BS Robotics & Artificial Intelligence, University of Lahore
